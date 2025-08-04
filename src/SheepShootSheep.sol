@@ -15,8 +15,7 @@ contract SheepShootSheep is Ownable, EIP712 {
     event ClaimSheepCannon(address indexed user);
 
     // EIP-712 type hash for claim authorization
-    bytes32 public constant CLAIM_TYPEHASH = 
-        keccak256("Claim(address user)");
+    bytes32 public constant CLAIM_TYPEHASH = keccak256("Claim(address user)");
 
     // Custom errors
     error InvalidSignature();
@@ -31,21 +30,19 @@ contract SheepShootSheep is Ownable, EIP712 {
      */
     function claim(address user, bytes calldata signature) external {
         if (collected[user]) revert UserAlreadyClaimed(user);
-        
+
         // Create the EIP-712 structured data hash
-        bytes32 messageHash = _hashTypedDataV4(
-            keccak256(abi.encode(CLAIM_TYPEHASH, user))
-        );
-        
+        bytes32 messageHash = _hashTypedDataV4(keccak256(abi.encode(CLAIM_TYPEHASH, user)));
+
         // Verify that the signature is from the contract owner
         address recoveredSigner = ECDSA.recover(messageHash, signature);
         if (recoveredSigner == address(0) || recoveredSigner != owner()) {
             revert InvalidSignature();
         }
-        
+
         // Mark the user as having collected all pieces
         collected[user] = true;
-        
+
         // Emit the event
         emit ClaimSheepCannon(user);
     }
